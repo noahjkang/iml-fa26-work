@@ -944,20 +944,6 @@ def plot_finite_trace_gui(results, save_path=None):
     ax.plot(x_line, y_tangent, 'r--', lw=2.5,
             label=rf'Tangent Line at $\infty$: $Y = C_{{trace}} \cdot X$ ($C = {C_tangent:.4f}$)')
 
-    gronwall = results.get("gronwall_bound")
-    gronwall_str = ""
-    if gronwall:
-        gronwall_str = f"\nGrönwall Bound: [{gronwall['C_lower']:.2f}, {gronwall['C_upper']:.2f}]"
-
-    stats_text = (
-        f"Tangent Trace at $\\infty$ ($X \\to 0$): $C = {C_tangent:.4f}$\n"
-        f"Domain: $s \\in [{s_min_val:.1f}, {s_max_val:.1f}]$\n"
-        f"Fit Quality: $R^2 = {r2_tan:.5f}"
-        + gronwall_str
-    )
-    ax.text(0.04, 0.82, stats_text, transform=ax.transAxes, fontsize=10.5,
-            verticalalignment='top', bbox=dict(boxstyle='round,pad=0.5', facecolor='wheat', alpha=0.45))
-
     ax.set_title(rf"Theorem 1.1: Tangent Line at Infinity ($s \to \infty$, $X = 0$)" + "\n" + rf"Asymptotic Domain: $s \in [{s_min_val:.1f}, {s_max_val:.1f}]$", fontsize=12, fontweight='bold')
     ax.set_xlabel(r"Theoretical Shape Factor $X = s^{-4} e^{-s^2/4}$", fontsize=11)
     ax.set_ylabel(r"Measured Metric Difference $Y = |g_1 - g_2|_\gamma$", fontsize=11)
@@ -1063,14 +1049,7 @@ def main():
         print(f"  {s_val:5.2f} |     {d_val:10.4e}    |       {q_str}  | {reg}")
     print("-" * 76)
 
-    print("\nCONCLUSION FOR PRESENTATION:")
-    print("1. Evaluated difference tensor |g1 - g2|_gamma with 45-decimal digit arbitrary precision.")
-    print("2. Extracted exact asymptotic tangent slope C_tan at infinity.")
-    print("3. Rigorously bounded C via Grönwall's Tail Integral:")
-    print(f"      {gronwall['C_lower']:.4f} <= C_true <= {gronwall['C_upper']:.4f}  (at reference s0 = {gronwall['s0']:.2f}).")
-    print(f"4. The computed value C_tan = {results['tangent_value']:.4f} sits strictly within this theoretical bracket.")
-    print("5. Zero Julia dependencies; 100% pure Python arithmetic.")
-    print("=" * 76 + "\n")
+    print(f"C_tan = {results['tangent_value']:.4f}")
 
     plot_finite_trace_gui(results)
 
