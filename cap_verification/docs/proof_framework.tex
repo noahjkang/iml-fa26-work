@@ -11,7 +11,7 @@
 
 \maketitle
 
-This document outlines the rigorous mathematical framework necessary to complete \textbf{Step 3} (Asymptotic Trapping) and \textbf{Step 4} (Majorant Bounds) for the $S^1 \times \mathbb{R}^3$ cohomoge-\\neity-one expanding Ricci soliton ODEs. 
+This document outlines the rigorous mathematical framework necessary to complete \textbf{Step 3} (Asymptotic Trapping) and \textbf{Step 4} (Majorant Bounds) for the $S^2 \times \mathbb{R}^2$ cohomoge-\\neity-one expanding Ricci soliton ODEs. 
 
 \vspace{1em}
 \hrule
@@ -45,7 +45,7 @@ This is a profound result: the $O(1)$ shift $c_1$ entirely absorbs the zero-orde
 To trap the flow using a computer-assisted proof, we transform to bounded ratio variables:
 \[ X = \frac{r a'}{a}, \quad Y = \frac{r b'}{b}, \quad W = \frac{f'}{r} \]
 The trapping region $\mathcal{T}$ at $r=R$ is defined by establishing upper and lower bounds on these variables based on the leading-order asymptotics:
-\[ \mathcal{T} = \left\{ (X, Y, W) \mid |X - 1| \leq \delta_X(r), \, \left|Y - \frac{\ln r}{C}\right| \leq \delta_Y(r), \, |W - (-1)| \leq \delta_W(r) \right\} \]
+\[ \mathcal{T} = \left\{ (X, Y, W) \mid |X - 1| \leq \delta_X, \, |Y - 1| \leq \delta_Y, \, |W + 1| \leq \delta_W \right\} \]
 To prove forward-invariance, one computes the vector field normal to the boundary $\partial \mathcal{T}$ and proves it points strictly inward using interval arithmetic over $r \in [R, \infty)$.
 
 \vspace{1em}

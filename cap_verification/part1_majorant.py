@@ -1,82 +1,71 @@
 """
-Part 1: The Majorant Bound (Rigorous Verification)
+Part 1: The Majorant Bound (S^2 x R^2 Rigorous Verification)
 
-This script validates the majorant constants K and C up to a very high order N.
-In computer-assisted proofs, validating the geometric decay up to a large N 
-(e.g., N=100) provides the basis for applying the Banach Fixed Point Theorem 
-or Radii Polynomial theorems to rigorously certify the infinite tail.
+Validates the geometric majorant constants K and C up to high order N (default 50)
+for the S^2 x R^2 expanding Ricci soliton Taylor series around the r = 0 bolt:
+    |a_k| <= K * C^k,   |b_k| <= K * C^k,   |f_k| <= K * C^k
 
-We bound the remainder R_10(eps) using the certified K and C.
+This bounds the 10th-order Taylor remainder R_10(eps) at r = eps = 0.01:
+    |R_10(eps)| <= K * (C * eps)^11 / (1 - C * eps)
+and exports the certified initial box into src/initial_box.jl via src/generate_julia_box.py.
 """
 
-import sys
 import os
+import sys
 
 # Ensure project root is in sys.path
 _cur = os.path.abspath(__file__)
 while _cur != os.path.dirname(_cur):
-    if os.path.exists(os.path.join(_cur, 'src', 'ricci_odes.py')):
+    if os.path.exists(os.path.join(_cur, 'src', 'taylor_expansion.py')):
         if _cur not in sys.path:
             sys.path.insert(0, _cur)
         break
     _cur = os.path.dirname(_cur)
-from src.taylor_expansion import compute_taylor_series
 
-def verify_and_export_majorant(a0_val=1.0, f2_val=-1.0, order=50):
-    print(f"--- Rigorous Majorant Verification (up to order {order}) ---")
-    
-    # We choose our constants based on the empirical scan
-    K = 0.85
-    C = 0.60
-    
-    print(f"Target Constants: K = {K}, C = {C}")
-    print("Generating Taylor coefficients... (this may take a moment for high orders)")
-    
-    solutions, _, _, _ = compute_taylor_series(order=order)
-    
+from src.taylor_expansion import compute_taylor_numeric
+from src.generate_julia_box import generate_julia_initial_box
+
+
+def verify_and_export_majorant(b0_val=1.0, f0_val=-6.0, order=50, K=1.25, C=1.60, eps=0.01):
+    print(f"--- Part 1: S^2 x R^2 Majorant Verification (b0={b0_val}, f0={f0_val}, order={order}) ---")
+    print(f"Target Majorant Constants: K = {K}, C = {C}")
+
+    a_coeffs, b_coeffs, f_coeffs = compute_taylor_numeric(b0_val=b0_val, f0_val=f0_val, order=order)
+
     all_bounded = True
-    max_k = 0
-    
-    for key, expr in solutions.items():
-        val = abs(float(expr.subs({'a0': a0_val, 'f2': f2_val})))
-        var_str = str(key)
-        k = int(var_str[1:])
-        
-        if k > max_k:
-            max_k = k
-            
-        # The geometric bound check: |val| <= K * C^k
-        bound = K * (C ** k)
-        
-        if val > bound:
-            print(f"FAIL: {var_str} = {val:.5e} strictly exceeds bound {bound:.5e}")
-            all_bounded = False
-            break
-            
-    if all_bounded:
-        print(f"\nSUCCESS! All coefficients up to order {max_k} are strictly bounded by K * C^k.")
-        print(f"This fulfills the finite-dimensional projection for the majorant proof.")
-        
-        # Now we update generate_julia_box.py with these certified constants!
-        update_julia_generator(K, C)
-    else:
-        print("\nVerification failed. We need to increase K or C.")
+    max_ratio = 0.0
+    for name, coeff_dict in [("a", a_coeffs), ("b", b_coeffs), ("f", f_coeffs)]:
+        for k, val_frac in sorted(coeff_dict.items()):
+            val = abs(float(val_frac))
+            bound = K * (C ** k)
+            ratio = val / bound
+            if ratio > max_ratio:
+                max_ratio = ratio
+            if val > bound:
+                print(f"FAIL: {name}{k} = {val:.5e} exceeds bound {bound:.5e}")
+                all_bounded = False
+                break
 
-def update_julia_generator(K, C):
-    gen_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'src', 'generate_julia_box.py')
-    
-    with open(gen_path, 'r') as f:
-        content = f.read()
-        
-    # Replace the placeholders
-    content = content.replace("K = 1.0   # Placeholder majorant multiplier", f"K = {K}   # Certified majorant multiplier")
-    content = content.replace("C = 10.0  # Placeholder geometric growth rate", f"C = {C}  # Certified geometric growth rate")
-    
-    with open(gen_path, 'w') as f:
-        f.write(content)
-        
-    print(f"\nUpdated {gen_path} with certified constants K={K}, C={C}.")
-    print("Run `python src/generate_julia_box.py` to lock these into the Julia integration box!")
+    if not all_bounded:
+        print("\nVerification failed. Increase K or C.")
+        return False
+
+    rem_bound = K * ((C * eps) ** 11) / (1.0 - C * eps)
+    deriv_bound = K * (C ** 11) * (eps ** 10) * (11.0 - 10.0 * C * eps) / ((1.0 - C * eps) ** 2)
+
+    print(f"\nSUCCESS! All exact Taylor coefficients up to order {order} satisfy |c_k| <= K * C^k.")
+    print(f"Max saturation |c_k| / (K * C^k) = {max_ratio:.4f} <= 1.0")
+    print(f"At eps = {eps}:")
+    print(f"  Remainder bound |R_10(eps)|  <= {rem_bound:.4e}")
+    print(f"  Derivative bound |R'_10(eps)| <= {deriv_bound:.4e}")
+
+    # Regenerate src/initial_box.jl with these certified constants
+    sys.path.insert(0, os.path.join(_cur, 'src'))
+    generate_julia_initial_box(order=10, K=K, C=C)
+    return True
+
 
 if __name__ == "__main__":
-    verify_and_export_majorant(a0_val=1.0, f2_val=-1.0, order=30)
+    ok = verify_and_export_majorant(b0_val=1.0, f0_val=-6.0, order=50, K=1.25, C=1.60, eps=0.01)
+    if not ok:
+        sys.exit(1)

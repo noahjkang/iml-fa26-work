@@ -1,0 +1,10 @@
+# Auto-generated certified 6D box at r = 20.0 from part2_integrator.jl
+const CAP_B0 = 1.0
+const CAP_F0 = -6.0
+const CAP_R = 20.0
+const box_a  = interval(3.317104069817636, 3.319014376642787)
+const box_ap = interval(0.1470781722706, 0.1470789315293477)
+const box_b  = interval(10.009733739072695, 10.015549305166074)
+const box_bp = interval(0.44827068851250684, 0.44827320835326157)
+const box_f  = interval(-248.60112855418328, -248.3103620691714)
+const box_fp = interval(-22.476526657099388, -22.46358522730981)

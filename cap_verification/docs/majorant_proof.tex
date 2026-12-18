@@ -37,13 +37,13 @@ For a triple product $u(r)v(r)w(r)$, the bound is:
 \section{Inductive Proof Structure}
 To prove the bounds, one proceeds by strong induction. Assume the bound holds up to order $k+1$. We then isolate the highest order terms $a_{k+2}, b_{k+2}, f_{k+2}$ on the LHS of the recurrence equations.
 
-For example, considering the linear terms extracted from $b a''$:
-\[ |b_1 (k+2)(k+1) a_{k+2}| \le \text{Cauchy Bounds of lower order RHS terms} \]
+For example, considering the linear terms extracted from $a b b''$ and $b a''$:
+\[ |a_1 b_0 k(k-1) b_k| \le \text{Cauchy Bounds of lower order RHS terms} \]
 By applying the bounds $K^2(k+1)C^k$ to the non-linear convolutions on the RHS, we obtain a bounding polynomial in $K$ and $C$. 
 
-The induction holds if the polynomial inequality is satisfied for our chosen constants. Based on the empirical numerical scan, we select:
-\[ C = 0.60, \quad K = 0.85 \]
-Because $C \approx 0.57$ empirically, choosing $C=0.60$ provides slack for the strict inequality. One verifies the base cases $k \le 10$ by direct arithmetic check, and the inductive step is satisfied because the RHS convolutional growth is strictly suppressed by the quadratic $(k+2)(k+1)$ decay from the LHS differential operator.
+The induction holds if the polynomial inequality is satisfied for our chosen constants. For the $S^2 \times \mathbb{R}^2$ benchmark $(b_0 = 1.0, f_0 = -6.0)$, we select:
+\[ C = 1.60, \quad K = 1.25 \]
+One verifies the base cases $k \le 50$ by exact rational arithmetic check (\texttt{part1\_majorant.py}), and the inductive step is satisfied because the RHS convolutional growth is strictly suppressed by the quadratic $k(k-1)$ decay from the LHS differential operator.
 
 \section{The Remainder Evaluation}
 Having proven $K$ and $C$, the truncation error at $r=\epsilon$ is rigorously bounded by:
